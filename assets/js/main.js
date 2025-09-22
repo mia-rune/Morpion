@@ -5,11 +5,10 @@ const popSound = new Audio("assets/sounds/pop-sound.mp3");
 const roundElem = document.getElementById('round');
 const scoreXElem = document.getElementById('scoreX');
 const scoreOElem = document.getElementById('scoreO');
+const selectGame = document.querySelector('select');
 const vsComputerCheckbox = document.getElementById('vsComputer');
-const selectP4 = document.getElementById('puissance4');
-const selectMorpion = document.getElementById('morpion');
-const isMorpion = window.location.pathname.includes("index.html");
 const isP4 = window.location.pathname.includes("puissance4.html");
+const isMorpion = !isP4;
 let board = [];
 let currentPlayer = "X";
 let gameOver = false;
@@ -17,33 +16,30 @@ let round = 1;
 let scoreX = 0;
 let scoreO = 0;
 
-selectP4.addEventListener("click", () => {
-  window.location.assign('puissance4.html')
-});
-
-selectMorpion.addEventListener("click", () => {
-  window.location.assign('index.html')
+selectGame.addEventListener("change", (e) => {
+  const selectedValue = e.target.value;
+  if (selectedValue) {
+    window.location.assign(selectedValue);
+  }
 });
 
 //initialisation du tableau selon le choix
-if (isMorpion) {
-  for (let i = 0; i < 3; i++) {
-    let row = [];
-    for (let j = 0; j < 3; j++) {
-      row.push("");
-    }
-    board.push(row);
-  }
-} else if (isP4) {
-  for (let i = 0; i < 6; i++) {
-    let row = [];
-    for (let j = 0; j < 7; j++) {
-      row.push("");
-    }
-    board.push(row);
-  }
+if (isP4) {
+  board = [
+    ["", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", ""]
+  ];
+} else {
+  board = [
+    ["", "", ""],
+    ["", "", ""],
+    ["", "", ""]
+  ];
 }
-boardDiv.classList.add(isMorpion ? "morpion" : "puissance4");
 boardDiv.classList.add(isP4 ? "puissance4" : "morpion");
 
 // affichage du tableau des scores
@@ -71,7 +67,11 @@ function displayBoard() {
       }
       if (cellValue === "" && !gameOver) {
         cell.addEventListener("click", () => {
-          makeMove(rowIndex, colIndex);
+          if (isP4) {
+            makeMoveP4(colIndex);
+          } else {
+            makeMove(rowIndex, colIndex);
+          }
         });
       }
       boardDiv.appendChild(cell);
@@ -79,7 +79,7 @@ function displayBoard() {
   });
 }
 
-// gestion des coups des joueurs, alternance des joueurs
+// gestion des coups pour le morpion
 function makeMove(row, col) {
   if (board[row][col] !== "" || gameOver === true) {
     return;
@@ -87,54 +87,94 @@ function makeMove(row, col) {
   board[row][col] = currentPlayer;
   popSound.play();
   displayBoard();
-  if (isMorpion) {
-    if (checkWin(currentPlayer)) {
-      gameOver = true
-      displayWin(currentPlayer)
-      return
-    }
-    if (boardFull()) {
-      gameOver = true;
-      endMessage.textContent = "Match nul !";
-      updateScoreboard();
-      return;
-    }
-  } else if (isP4) {
-    if (checkwinP4(currentPlayer)) {
-      gameOver = true
-      displayWin(currentPlayer)
-      return
-    }
-    if (boardFull()) {
-      gameOver = true;
-      endMessage.textContent = "Match nul !";
-      updateScoreboard();
-      return;
-    }
+  
+  if (checkWin(currentPlayer)) {
+    gameOver = true
+    displayWin(currentPlayer)
+    return
   }
+  if (boardFull()) {
+    gameOver = true;
+    endMessage.textContent = "Match nul !";
+    updateScoreboard();
+    return;
+  }
+  
   currentPlayer = currentPlayer === "X" ? "O" : "X";
-  if (isP4) {
-    const colorName = currentPlayer === "X" ? "rouge" : "bleu";
-    endMessage.textContent = `Au tour du joueur ${colorName}`
+  if (isMorpion) {
+    computerMove();
   }
-  computerMove()
+}
+
+// gestion des coups pour puissance 4 (avec gravité)
+function makeMoveP4(col) {
+  if (gameOver) return;
+  
+  // Trouver la ligne la plus basse disponible dans cette colonne
+  let row = -1;
+  for (let i = 5; i >= 0; i--) {
+    if (board[i][col] === "") {
+      row = i;
+      break;
+    }
+  }
+  
+  if (row === -1) return; // Colonne pleine
+  
+  board[row][col] = currentPlayer;
+  popSound.play();
+  displayBoard();
+  
+  if (checkWinP4(currentPlayer)) {
+    gameOver = true
+    displayWin(currentPlayer)
+    return
+  }
+  if (boardFull()) {
+    gameOver = true;
+    endMessage.textContent = "Match nul !";
+    updateScoreboard();
+    return;
+  }
+  
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  const colorName = currentPlayer === "X" ? "rouge" : "bleu";
+  endMessage.textContent = `Au tour du joueur ${colorName}`;
+  computerMove();
 }
 
 // ordinateur
 function computerMove() {
   if (currentPlayer === "O" && vsComputerCheckbox.checked) {
     setTimeout(() => {
-      const emptyCells = [];
-      board.forEach((row, rowIndex) => {
-        row.forEach((cellValue, colIndex) => {
-          if (cellValue === "") {
-            emptyCells.push([rowIndex, colIndex]);
+      if (isP4) {
+        // Pour puissance 4, choisir une colonne au hasard
+        const availableCols = [];
+        for (let col = 0; col < 7; col++) {
+          if (board[0][col] === "") {
+            availableCols.push(col);
           }
+        }
+        if (availableCols.length > 0) {
+          const randomCol = availableCols[Math.floor(Math.random() * availableCols.length)];
+          makeMoveP4(randomCol);
+        }
+      } else {
+        // Pour morpion
+        const emptyCells = [];
+        board.forEach((row, rowIndex) => {
+          row.forEach((cellValue, colIndex) => {
+            if (cellValue === "") {
+              emptyCells.push([rowIndex, colIndex]);
+            }
+          });
         });
-      });
-      const randomIndex = Math.floor(Math.random() * emptyCells.length);
-      const [rowIndex, colIndex] = emptyCells[randomIndex];
-      makeMove(rowIndex, colIndex);
+        if (emptyCells.length > 0) {
+          const randomIndex = Math.floor(Math.random() * emptyCells.length);
+          const [rowIndex, colIndex] = emptyCells[randomIndex];
+          makeMove(rowIndex, colIndex);
+        }
+      }
     }, 800);
   }
 }
@@ -164,41 +204,69 @@ function checkWin(player) {
   return win;
 }
 
-// conditions de victoire p4 (A FINIR)
-function checkwinP4() {
-    for (let i = 0; i < board.length; i++) {
-        for (let j = 0; j < board[i].length; j++) {
-            if (board[i][j - 3] && board[i][j - 3] != "" && board[i][j] == board[i][j - 1] && board[i][j - 1] == board[i][j - 2] && board[i][j - 2] == board[i][j - 3] ||
-                board[i - 3] && board[i][j] != "" && board[i][j] == board[i - 1][j] && board[i - 1][j] == board[i - 2][j] && board[i - 2][j] == board[i - 3][j]
-            ) {
-                console.log(currentPlayer + "win");
-                gameOver = true
-                displayWin()
-                return
-            }
-
-            if (board[i - 3] && board[i - 3][j - 3] && board[i - 3][j - 3] != "" && board[i][j] == board[i - 1][j - 1] && board[i - 1][j - 1] == board[i - 2][j - 2] && board[i - 2][j - 2] == board[i - 3][j - 3] ||
-                board[i + 3] && board[i + 3][j - 3] && board[i + 3][j - 3] != "" && board[i][j] == board[i + 1][j - 1] && board[i + 1][j - 1] == board[i + 2][j - 2] && board[i + 2][j - 2] == board[i + 3][j - 3]
-            ) {
-                console.log(currentPlayer + "win");
-                gameOver = true
-                displayWin()
-                return
-            }
-        }
+// conditions de victoire puissance 4 (corrigée)
+function checkWinP4(player) {
+  // Vérifier horizontal
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 4; col++) {
+      if (board[row][col] === player &&
+          board[row][col + 1] === player &&
+          board[row][col + 2] === player &&
+          board[row][col + 3] === player) {
+        return true;
+      }
     }
+  }
+  
+  // Vérifier vertical
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 7; col++) {
+      if (board[row][col] === player &&
+          board[row + 1][col] === player &&
+          board[row + 2][col] === player &&
+          board[row + 3][col] === player) {
+        return true;
+      }
+    }
+  }
+  
+  // Vérifier diagonale descendante
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      if (board[row][col] === player &&
+          board[row + 1][col + 1] === player &&
+          board[row + 2][col + 2] === player &&
+          board[row + 3][col + 3] === player) {
+        return true;
+      }
+    }
+  }
+  
+  // Vérifier diagonale montante
+  for (let row = 3; row < 6; row++) {
+    for (let col = 0; col < 4; col++) {
+      if (board[row][col] === player &&
+          board[row - 1][col + 1] === player &&
+          board[row - 2][col + 2] === player &&
+          board[row - 3][col + 3] === player) {
+        return true;
+      }
+    }
+  }
+  
+  return false;
 }
 
-
-//affichage victoire (FINIR D'ADAPTER POUR P4)
+//affichage victoire
 function displayWin(player) {
-  endMessage.textContent = `Le joueur ${player} a gagné !`;
-  if (currentPlayer === "X") {
+  if (player === "X") {
     scoreX++;
     if (isMorpion) endMessage.textContent = `Le joueur ${player} a gagné !`;
-    else if (isP4) endMessage.textContent = `Le joueur ${player} a gagné !`;
+    else if (isP4) endMessage.textContent = `Le joueur rouge a gagné !`;
   } else {
     scoreO++;
+    if (isMorpion) endMessage.textContent = `Le joueur ${player} a gagné !`;
+    else if (isP4) endMessage.textContent = `Le joueur bleu a gagné !`;
   }
   updateScoreboard();
 }
@@ -218,19 +286,19 @@ replayBtn.addEventListener("click", () => {
   round++;
   currentPlayer = "X";
   gameOver = false;
-  if (isMorpion) {
-    endMessage.textContent = "Le joueur X commence !";
-  } else if (isP4) {
+  if (isP4) {
     endMessage.textContent = "Le joueur rouge commence !";
+  } else {
+    endMessage.textContent = "Le joueur X commence !";
   }
   updateScoreboard();
   displayBoard();
 });
 
 // affichage initial du jeu selon choix
-if (isMorpion) {
-  endMessage.textContent = "Le joueur X commence !";
-} else if (isP4) {
+if (isP4) {
   endMessage.textContent = "Le joueur rouge commence !";
+} else {
+  endMessage.textContent = "Le joueur X commence !";
 }
 displayBoard();
