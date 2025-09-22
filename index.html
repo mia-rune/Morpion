@@ -1,0 +1,49 @@
+<!-- TRANSFORMER EN PAGE D'ACCUEIL AVEC CHOIX DU JEU DIRECTEMENT -->
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>Tic Tac Toe</title>
+</head>
+
+<body>
+    <header>
+        <h1>Tic Tac Toe</h1>
+
+        <nav>
+            <select>
+                <option value="">-- Choix du jeu --</option>
+                <option value="index.html" id="morpion">Tic Tac Toe</option>
+                <option value="puissance4.html" id="puissance4">Puissance 4</option>
+            </select>
+        </nav>
+
+        <div id="options">
+            <input type="checkbox" id="vsComputer" unchecked>
+            <p>Jouer contre l'ordinateur</p>
+        </div>
+    </header>
+
+    <div id="board"></div>
+
+    <div id="endDiv">
+        <p id="endMessage"></p>
+        <button type="submit" id="replay">Rejouer</button>
+    </div>
+
+    <div id="scoreContainer">
+        <h2>Scores</h2>
+        <div id="scoreboard">
+            <p>Manche : <span id="round">1</span></p>
+            <p>Joueur X : <span id="scoreX">0</span></p>
+            <p>Joueur O : <span id="scoreO">0</span></p>
+        </div>
+    </div>
+    <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

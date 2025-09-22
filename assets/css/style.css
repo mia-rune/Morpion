@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Fuzzy+Bubbles:wght@400;700&display=swap');
+
+html,
+body {
+  margin: 0;
+  background: #f6f7fb;
+  color: #333;
+  font-family: 'Fuzzy Bubbles';
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+}
+
+nav select {
+  margin: 10px;
+  width: 200px;
+  text-align: center;
+  font-family: 'Fuzzy Bubbles';
+  color: #333;
+  border-radius: 8px;
+  padding: 5px 10px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+h1 {
+  font-size: 50px;
+  font-weight: bolder;
+  color: #6b8cbd;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.158);
+  margin: 0;
+  padding-top: 30px;
+}
+
+#options {
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5776a4;
+  margin: 5px;
+}
+
+
+.morpion {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-gap: 10px;
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 3px 5px 8px #0000001a;
+}
+
+.puissance4 {
+  display: grid;
+  grid-template-columns: repeat(7, 100px);
+  grid-gap: 10px;
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 3px 5px 8px #0000001a;
+}
+
+.morpion > .cell {
+  width: 100px;
+  height: 100px;
+  background-color: #e4e7f0;
+  font-size: 70px;
+  text-align: center;
+  line-height: 100px;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 2px solid #ccc;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.puissance4 > .cell {
+  width: 100px;
+  height: 100px;
+  background-color: #e4e7f0;
+  font-size: 70px;
+  text-align: center;
+  line-height: 100px;
+  cursor: pointer;
+  border-radius: 50px;
+  border: 2px solid #ccc;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.puissance4 > .redToken {
+  background-color: red;
+}
+
+.puissance4 > .blueToken {
+  background-color: blue;
+}
+
+.morpion > .cell:hover {
+  background-color: #d8dbe7;
+  transform: scale(1.02);
+}
+
+.cell:active {
+  transform: scale(0.97);
+}
+
+
+#endDiv {
+  text-align: center;
+}
+
+#endMessage {
+  font-size: 28px;
+  margin: 20px;
+  color: #5776a4;
+  transition: opacity 0.2s ease;
+}
+
+#replay {
+  padding: 10px 20px;
+  font-size: 20px;
+  background-color: #afbee0;
+  border: solid 2px rgba(0, 0, 0, 0.137);
+  border-radius: 10px;
+  color: #333;
+  cursor: pointer;
+  font-family: 'Fuzzy Bubbles';
+  font-weight: bolder;
+  box-shadow: 4px 4px 1px rgba(0, 0, 0, 0.1);
+  transition: all 0.1s ease;
+}
+
+#replay:hover {
+  background-color: #bdcbeb;
+}
+
+#replay:active {
+  transform: scale(0.95);
+}
+
+#gameStatus {
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 15px;
+  color: #5776a4;
+  transition: color 0.2s ease;
+}
+
+#scoreContainer {
+  margin: 20px;
+  text-align: center;
+  border: solid #0000002f;
+  border-radius: 10px;
+  background-color: #afbee042;
+  box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.315);
+  padding: 20px;
+}
+
+#scoreContainer h2 {
+  display: inline-block;
+  text-align: center;
+  margin: 0;
+}
+
+#scoreboard {
+  display: flex;
+  gap: 50px;
+  color: #5776a4;
+  font-size: 20px;
+}
+
+#scoreboard p {
+  margin: 10px 0 0 0;
+}
